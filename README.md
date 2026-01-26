@@ -1,3 +1,52 @@
+# Cancioneiro
+
+Cancioneiro is a practical solution born from real-world weekly needs. It serves as a personal laboratory to learn Fullstack Development using the Next.js ecosystem.
+
+My goal is to oversee the entire software lifecycle: from initial scoping and architecture to deployment and field testing in a live environment (church services and rehearsals).
+
+## 📘 Cancioneiro Project: Core Business Rules (v1.0)
+
+1. The Song Catalog (Source of Truth)
+   Version Control: Instead of duplicating songs, the system uses a Self-Relation. A "Master" song can have multiple "Versions" (e.g., Acoustic, Simplified). This maintains a clean search experience.
+
+ChordPro Standard: All song content and custom verses must follow the [Chord]Lyrics format to ensure the UI can transpose keys dynamically.
+
+Ownership: Every song is tied to a User. This allows for a private catalog that can be shared or kept personal.
+
+2. The Setlist Engine (Events)
+   Hybrid Items: An EventItem is the most flexible part of the app. It supports three states:
+
+Catalog Link: A direct pointer to a song in the database.
+
+Custom Text: A one-off text block (e.g., "Welcome Speech").
+
+The Decoration (Hybrid): A catalog song (e.g., "Hallelujah") combined with custom text (e.g., "Daily Verse").
+
+Ordered Sequence: All items in an event are governed by a position (Integer), allowing for drag-and-drop reordering.
+
+3. Musical Adaptability (The "Musician" Rules)
+   Base vs. Performance Key: The Song stores the baseKey (original). The EventItem stores a transposeOffset.
+
+User Preferences: Because different singers have different ranges, the UserSongPreference table tracks:
+
+Favorite Songs: Quick access for the user.
+
+Personal Key: The user’s specific preferred key for a song, which overrides the baseKey in their personal view.
+
+4. Categorization (Tags)
+   Color-Coded Metadata: Tags are used for liturgical seasons (Advent, Lent) or genres (Pop, Rock).
+
+Unique Constraint: To prevent data rot, tag names are unique. You cannot have two tags named "Sunday" with different IDs.
+
+🛠️ Technical Stack Alignment
+Database: PostgreSQL (via Docker).
+
+ORM: Prisma 7 (using prisma.config.ts for environment safety).
+
+Type Safety: Strict TypeScript typing across all relations to prevent runtime crashes during Mass.
+
+## NEXT.js Documentation
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

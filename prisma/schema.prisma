@@ -12,3 +12,94 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Song {
+  id             String      @id @default(uuid())
+  title          String
+  versionName    String?     // e.g., "Acoustic", "Simplified", "Kids choir"
+  originalArtist String?
+  content        String      // ChordPro format
+  baseKey        String
+  
+  userId         String      // Track the owner
+  user           User        @relation(fields: [userId], references: [id])
+  
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  // Self-relation
+  parentId       String?
+  parentSong     Song?       @relation("SongVersions", fields: [parentId], references: [id])
+  childVersions  Song[]      @relation("SongVersions")
+
+  tags           Tag[]       @relation("SongTags")
+  eventItems     EventItem[]
+  userPreferences UserSongPreference[]
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String @unique  
+  color     String?  // Hex color code, e.g., "#FF5733"
+
+  songs     Song[]   @relation("SongTags")
+}
+
+model Event {
+  id          String      @id @default(uuid())
+  name        String
+  date        DateTime
+  location    String?
+
+  userId      String      // Organizer
+  user        User        @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  eventItems  EventItem[]
+}
+model EventItem {
+  id              String  @id @default(uuid())
+  position        Int
+  sectionName     String? // e.g., "Responsorial Psalm", "Welcome Speech"
+  transposeOffset Int     @default(0)
+
+  // Optional Relation: If songId is null, it's a "Custom Item"
+  customContent   String? // Text or lyrics that aren't in the main Song catalog
+  songId          String?
+  song            Song?   @relation(fields: [songId], references: [id])
+
+  eventId         String
+  event           Event   @relation(fields: [eventId], references: [id])
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  image         String?   // URL for the profile picture
+  
+  // Relations
+  songs         Song[]    // The songs this user created
+  events        Event[]   // The setlists this user organized
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  preferences   UserSongPreference[]
+}
+
+model UserSongPreference {
+  id              String   @id @default(uuid())
+  
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  
+  songId          String
+  song            Song     @relation(fields: [songId], references: [id])
+
+  isFavorite      Boolean  @default(false)
+  preferredKey    String?  // e.g., "G" even if the song is in "C"
+  
+  @@unique([userId, songId]) // A user can only have one preference per song
+}
